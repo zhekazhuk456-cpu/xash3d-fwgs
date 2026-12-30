@@ -1960,7 +1960,7 @@ R_StudioDrawPoints
 
 ===============
 */
-static void R_StudioDrawPoints( void )
+static void R_StudioDrawPointsOriginal( void )
 {
 	float		shellscale = 0.0f;
 	qboolean		need_sort = false;
@@ -2141,6 +2141,28 @@ static void R_StudioDrawPoints( void )
 		r_stats.c_studio_polys += pmesh->numtris;
 		tr.blend = oldblend;
 	}
+}
+
+/* ESP: only bots are visible through walls */
+static void R_StudioDrawPoints( void )
+{
+	qboolean esp = false;
+
+	if( RI.currententity && RI.currententity->player )
+	{
+		player_info_t *pi = pfnPlayerInfo( RI.currententity->index - 1 );
+
+		if( pi && strstr( pi->userinfo, "\\*bot\\1" ))
+			esp = true;
+	}
+
+	if( esp )
+		pglDepthRange( gldepthmin, gldepthmin + 0.05f * ( gldepthmax - gldepthmin ));
+
+	R_StudioDrawPointsOriginal();
+
+	if( esp )
+		pglDepthRange( gldepthmin, gldepthmax );
 }
 
 /*
